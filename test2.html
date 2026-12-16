@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系統神學模擬試卷（系三 Mid-Term Test Revision - 擴充題庫版）</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "PingFang HK", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.65rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .container {
+      max-width: 960px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--card);
+      padding: 14px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .score-banner {
+      display: none;
+      background: var(--card);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .score-banner h2 { margin: 0 0 10px; color: var(--primary); }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .score-box {
+      background: var(--primary-light);
+      padding: 12px 16px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .score-box .num { font-size: 1.4rem; font-weight: bold; color: var(--primary); }
+    .section-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 10px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+    .question-item {
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      transition: background 0.2s;
+    }
+    .question-item.correct { background: var(--success-bg); border-color: #86efac; }
+    .question-item.incorrect { background: var(--danger-bg); border-color: #fca5a5; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .q-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .options label {
+      display: block;
+      padding: 6px 10px;
+      margin: 4px 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .options label:hover { background: #f1f5f9; }
+    .tf-options { display: flex; gap: 16px; }
+    .tf-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .matching-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .match-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .match-row.correct { background: var(--success-bg); border-color: #86efac; }
+    .match-row.incorrect { background: var(--danger-bg); border-color: #fca5a5; }
+    select {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      max-width: 100%;
+      width: 540px;
+    }
+    .feedback {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .feedback.ok { color: var(--success); }
+    .feedback.err { color: var(--danger); }
+    .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 11px 24px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-submit { background: var(--accent); color: #fff; }
+    .btn-reset { background: #e2e8f0; color: #334155; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>系統神學模擬試卷（系三 Mid-Term Test Revision）</h1>
+  <p id="examSubtitle">第 1 卷 ｜ 題庫總量：是非 25 題 / 配對 20 題 / 選擇題 100 題（本卷隨機不重複抽取）</p>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <span class="badge" id="poolBadge">題庫容量：是非 25 題 ｜ 經文配對 20 題 ｜ 選擇題 100 題</span>
+    <div>
+      <button class="btn-reset" style="padding: 7px 16px; font-size: 0.9rem;" onclick="resetQuiz()">重設（出新一卷）</button>
+    </div>
+  </div>
+
+  <div id="scoreBanner" class="score-banner">
+    <h2>測驗成績報告</h2>
+    <p id="totalSummary" style="font-size: 1.1rem; font-weight: bold;"></p>
+    <div class="score-grid">
+      <div class="score-box"><div>第一部份：是非題</div><div class="num" id="scorePart1">0 / 10</div></div>
+      <div class="score-box"><div>第二部份：經文配對</div><div class="num" id="scorePart2">0 / 10</div></div>
+      <div class="score-box"><div>第三部份：選擇題</div><div class="num" id="scorePart3">0 / 50</div></div>
+      <div class="score-box"><div>總百分比</div><div class="num" id="scorePercent">0%</div></div>
+    </div>
+  </div>
+
+  <!-- 第一部份 -->
+  <div class="section-card">
+    <h2 class="section-title">第一部份：是非題（True / False，本卷抽取 10 題，每題 1 分）</h2>
+    <div id="part1Container"></div>
+  </div>
+
+  <!-- 第二部份 -->
+  <div class="section-card">
+    <h2 class="section-title">第二部份：經文配對（Scripture Matching，本卷抽取 10 題，每題 1 分）</h2>
+    <div id="part2Container" class="matching-grid"></div>
+  </div>
+
+  <!-- 第三部份 -->
+  <div class="section-card">
+    <h2 class="section-title">第三部份：選擇題（Objective Questions，本卷抽取 50 題，每題 1 分）</h2>
+    <div id="part3Container"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-submit" onclick="gradeQuiz()">提交試卷並查看成績</button>
+    <button class="btn-reset" onclick="resetQuiz()">重設（出新一卷）</button>
+  </div>
+</div>
+
+<script>
+// 1. 是非題題庫（25題）
+const tfPool = [
+  { q: "系統神學架構分為「內在三一神（Immanent Trinity）」與「經世三一神（Economic Trinity）」，而創造論、護理論、人論／罪論、救恩論、教會論及末世論均屬於經世三一神範疇。", ans: "T", exp: "正確。" },
+  { q: "舊約聖經中「聖靈（Holy Spirit）」一詞出現過超過十次，主要指神的能力和行動。", ans: "F", exp: "錯誤。「聖靈（Holy Spirit）」在舊約只出現過三次（詩 51:11；賽 63:10–11）。" },
+  { q: "根據聖經教導，「聖靈的洗」等同重生得救，即聖靈開始內住在信徒生命中，是一次過完成的行動。", ans: "T", exp: "正確。" },
+  { q: "在《使徒行傳》第10章哥尼流一家的例子中，信主與受靈洗是同一時間發生，並且有說方言的記載。", ans: "T", exp: "正確（徒 10:44–46）。" },
+  { q: "終止論（Cessationism）認為神蹟性恩賜隨使徒時代過去而停止，但回應者指出非使徒如司提反、腓利亦曾行神蹟，且林前13:10「完全」是指主再來時。", ans: "T", exp: "正確。" },
+  { q: "莫特曼（Jürgen Moltmann）倡導「上帝不受苦性（Impassibility）」，並反對社會三一論與萬有在神論。", ans: "F", exp: "錯誤。莫特曼提出「可受苦的上帝」、倡導「社會三一論」並傾向「萬有在神論」。" },
+  { q: "聖經對死後去向的教導包括：死後有陰間或樂園兩個結局，在世時可左右結局，而死亡後結局不可更改。", ans: "T", exp: "正確（參路 16:19–31 財主與拉撒路）。" },
+  { q: "「有限度的滅亡（Conditional Immortality / Annihilationism）」主張惡人在地獄受懲罰一段時間後會完全消失，代表人物之一是司托得（John Stott）。", ans: "T", exp: "正確。" },
+  { q: "在《使徒行傳》第2章耶路撒冷五旬節中，彼得為首的11個使徒是先信主、後領受聖靈，而3,000歸信者則是信主並同時領受聖靈。", ans: "T", exp: "正確。" },
+  { q: "教父居普良（Cyprian）主張「任何人沒有教會作為他的母親的，不可能有神作為他的父親」及「教會以外沒有救恩」。", ans: "T", exp: "正確。" },
+  { q: "基督教神學中，「末世」的闊的定義是指主耶穌快要第二次回來的那幾年時間。", ans: "F", exp: "錯誤。闊的定義是指耶穌基督從第一次來世（聖誕節）到基督第二次再來這整段時間；窄的定義才是指快要第二次回來的那幾年。" },
+  { q: "靈恩第三波（葡萄園運動，1980年代）不再強調說方言是聖靈洗禮的必須證據，並高舉權能佈道與神蹟醫病。", ans: "T", exp: "正確。" },
+  { q: "保羅書信中，以弗所書 5:18「乃要被聖靈充滿」是新約書信中唯一出現「聖靈充滿」的經文，且在文法上屬於命令式。", ans: "T", exp: "正確（聖經共15次：路加4次、使徒行傳10次、保羅書信1次）。" },
+  { q: "在《使徒行傳》第8章撒馬利亞人的例子中，聖經明確記載他們受按手領受聖靈時全體都說了方言。", ans: "F", exp: "錯誤。撒馬利亞人沒有明確記載說方言。" },
+  { q: "聖靈的工作包括幫助信徒明白神的啟示，但聖靈不會帶來超越聖經正典的新啟示。", ans: "T", exp: "正確。" },
+  { q: "希臘文 παράκλητος（保惠師）在約翰福音出現4次指聖靈，在約翰一書出現1次指耶穌。", ans: "T", exp: "正確。" },
+  { q: "極端的反神醫派與溫和的反神醫派在「信徒使用醫藥」上的立場完全相同，兩者都認為信徒不應使用醫藥。", ans: "F", exp: "錯誤。極端的神醫派才主張不應使用醫藥；溫和的神醫派與極端反神醫派認為「可以使用」，溫和反神醫派認為「應該使用」。" },
+  { q: "時代論（Dispensationalism）把救贖歷史劃分為七個不同時代，認為以色列及教會是在不同時代。", ans: "T", exp: "正確。" },
+  { q: "奧古斯丁認為教會之外的聖禮既不被認可也無效，因此多納徒派信徒回到大公教會時必須重新受洗。", ans: "F", exp: "錯誤。奧古斯丁認為教會之外的聖禮雖然「被認可」（多納徒派信徒回來不用重新受洗），但「無效」。" },
+  { q: "聖經在政教關係上教導基督徒要「按著公義審判」，不可偏護窮人，也不可重看有勢力的人（利 19:15），因此聖經反對「雞蛋與高牆」式的偏頗立場。", ans: "T", exp: "正確。" },
+  { q: "莫特曼（Jürgen Moltmann）引入猶太卡巴拉「上帝自我收縮（Zimzum）」概念，主張創造的高峰是「人類」而非「安息日」。", ans: "F", exp: "錯誤。莫特曼主張創造的高峰是「安息日」而非人類。" },
+  { q: "天主教「煉獄」觀念所引用的《瑪加伯下》12:41–45屬於次經而非正典聖經，且煉獄說與主耶穌是唯一有效的贖罪祭有明顯衝突。", ans: "T", exp: "正確。" },
+  { q: "《使徒信經》包含「降在陰間」一句，而《尼西亞信經》則沒有此項。", ans: "T", exp: "正確。" },
+  { q: "普救論（Universalism）代表人物巴特（Karl Barth）常引用羅 5:17–19 作為支持經文，而反對者則常引用約 3:36。", ans: "T", exp: "正確。" },
+  { q: "無千禧年派（Amillennialism）認為主耶穌再來之前會有一個在地上字面意義的一千年黃金盛世。", ans: "F", exp: "錯誤。無千禧年派認為現在教會時代就是「象徵性的一千年」，末後基督再來與最後審判一同發生。" }
+];
+
+// 2. 經文配對題庫（20組）
+const matchPool = [
+  { id: "M01", ref: "林後 1:21–22；弗 1:14", desc: "聖靈作印記／得基業的憑據，代表神的同在" },
+  { id: "M02", ref: "約 15:26；約 16:7", desc: "講論保惠師、真理的靈、主去對門徒有益，以及「和子說」東西教會分裂相關經文" },
+  { id: "M03", ref: "珥 2:28–29；結 36:26–27", desc: "應許將靈澆灌凡有血氣的、賜新心與新靈（兩約之間／末世聖約更新背景）" },
+  { id: "M04", ref: "林前 12:13", desc: "「我們不拘是猶太人，是希利尼人……都從一位聖靈受洗，成了一個身體」" },
+  { id: "M05", ref: "林前 14:2–33", desc: "論說方言與作先知講道之對比、造就教會、聚會秩序及神不是叫人混亂" },
+  { id: "M06", ref: "弗 3:6–10", desc: "外邦人在基督耶穌裡藉著福音同為後嗣、同為一體，並藉教會使天上執政掌權者得知神百般的智慧" },
+  { id: "M07", ref: "彼前 2:9", desc: "教會作被揀選的族類、有君尊的祭司、聖潔的國度、屬神的子民（參出 19:6）" },
+  { id: "M08", ref: "羅 8:18–23", desc: "現在的苦楚與將來榮耀之對比，受造之物歎息等候得著兒子的名分及身體得贖" },
+  { id: "M09", ref: "啟 21:1–3", desc: "新天新地、新耶路撒冷、神的帳幕在人間、神親自與人同住" },
+  { id: "M10", ref: "羅 5:17–19；約 3:36", desc: "涉及普救論支持／反對經文及基督因順從使人成義之經文" },
+  { id: "M11", ref: "詩 51:11；賽 63:10–11", desc: "舊約中極少數明確出現「聖靈（Holy Spirit）」一詞的經文" },
+  { id: "M12", ref: "太 3:11；可 1:7–8；路 3:16", desc: "施洗約翰見證主耶穌要用聖靈（與火）給人施洗" },
+  { id: "M13", ref: "徒 6:8；徒 8:6–7", desc: "非使徒（司提反、腓利）亦曾行大奇事和神蹟，用以回應終止論" },
+  { id: "M14", ref: "林前 13:10", desc: "「等那完全的來到，這有限的必歸於無有了」（終止論釋經爭議焦點）" },
+  { id: "M15", ref: "林後 12:7–10；提前 5:23；提後 4:20", desc: "新約中保羅、提摩太、特羅非摩沒有被神蹟醫病恩賜醫好的例子" },
+  { id: "M16", ref: "太 22:21；路 20:19–26", desc: "「凱撒的物當歸給凱撒；神的物當歸給神」（政教關係經文）" },
+  { id: "M17", ref: "利 19:15；出 23:1–3", desc: "施行審判不可行不義、不可偏護窮人也不可重看有勢力的人（反對「雞蛋與高牆」偏頗）" },
+  { id: "M18", ref: "路 23:43；腓 1:23", desc: "「今日你要同我在樂園裡了」及「離世與基督同在」（反對靈魂睡眠論與煉獄）" },
+  { id: "M19", ref: "路 16:19–31", desc: "財主與拉撒路事蹟，說明死後有陰間或樂園兩個結局且不可更改" },
+  { id: "M20", ref: "啟 2:11；啟 20:14；啟 21:8", desc: "論及「第二次的死」（火湖，即永遠的死）" }
+];
+
+// 3. 選擇題題庫（100題）
+const mcqPool = [
+  // 一、導論與三一神觀（1-12）
+  { group: "導論與三一神觀", q: "系統神學架構中，創造論、護理論、人論／罪論、救恩論、教會論及末世論均隸屬於哪一範疇之下？", opts: ["內在三一神（Immanent Trinity）", "經世三一神（Economic Trinity）", "形態論三一神（Modalistic Trinity）", "歷史批判神學"], ans: "經世三一神（Economic Trinity）" },
+  { group: "導論與三一神觀", q: "神的救贖計劃（救贖歷史／故事）的完整發展順序是：", opts: ["創造天地 → 墮落與揀選 → 以色列 → 先知的呼聲 → 基督耶穌 → 教會 → 新天新地", "創造天地 → 以色列 → 墮落與揀選 → 教會 → 基督耶穌 → 新天新地", "揀選 → 創造天地 → 基督耶穌 → 以色列 → 教會 → 新天新地", "墮落 → 創造天地 → 先知的呼聲 → 教會 → 新天新地"], ans: "創造天地 → 墮落與揀選 → 以色列 → 先知的呼聲 → 基督耶穌 → 教會 → 新天新地" },
+  { group: "導論與三一神觀", q: "關於三一神位格之間的永恆關係，以下哪一項描述符合筆記？", opts: ["聖子在永恆裡從聖靈由出；聖靈受聖父所生", "聖靈在永恆裡從聖父（和聖子）由出；聖子在永恆裡受聖父所生", "聖父在永恆裡受聖子所生", "三個位格在受造之後才各自產生"], ans: "聖靈在永恆裡從聖父（和聖子）由出；聖子在永恆裡受聖父所生" },
+  { group: "導論與三一神觀", q: "神工作的成就，在三一神分工層面上可概括為：", opts: ["By the Spirit, In the Father, Through Jesus", "By the Father, In Jesus, Through the Holy Spirit", "By Jesus, In the Father, Through the Spirit", "By the Father, In the Spirit, Through Jesus"], ans: "By the Father, In Jesus, Through the Holy Spirit" },
+  { group: "導論與三一神觀", q: "保羅看聖靈為「質＝生命的憑據」（林後 1:21–22；5:5；弗 1:14），這直接代表：", opts: ["信徒已完全無罪", "神的同在", "教會不再需要聖禮", "舊約律法已廢除"], ans: "神的同在" },
+  { group: "導論與三一神觀", q: "救恩的完整結構在筆記中可表達為：", opts: ["客觀部份（基督工作）＋ 內在主觀部份（聖靈）＋ 外在部份（教會）", "律法部份 ＋ 恩典部份 ＋ 末世部份", "信德部份 ＋ 善行部份 ＋ 聖禮部份", "個人部份 ＋ 家庭部份 ＋ 國家部份"], ans: "客觀部份（基督工作）＋ 內在主觀部份（聖靈）＋ 外在部份（教會）" },
+  { group: "導論與三一神觀", q: "From creation to recreation 的四個核心階段依次為：", opts: ["創造 → 墮落 → 救贖 → 再創造", "創造 → 救贖 → 墮落 → 再創造", "墮落 → 創造 → 審判 → 再創造", "揀選 → 創造 → 救贖 → 安息"], ans: "創造 → 墮落 → 救贖 → 再創造" },
+  { group: "導論與三一神觀", q: "聖靈作為三一神的第三個位格，與聖父及聖子的關係是：", opts: ["同質、同屬性，且同工", "次等受造物，受聖子差遣", "僅為神的一種非位格力量", "同屬性但不同質"], ans: "同質、同屬性，且同工" },
+  { group: "導論與三一神觀", q: "希伯來文 ruah（רוּחַ）在舊約出現約多少次？其中約多少次指神的靈？", opts: ["出現 100 次，約 375 次指神的靈", "出現 375 次，約 100 次指神的靈", "出現 250 次，約 75 次指神的靈", "出現 500 次，約 150 次指神的靈"], ans: "出現 375 次，約 100 次指神的靈" },
+  { group: "導論與三一神觀", q: "希臘文 pneuma（πνεῦμα）的意思不包括以下哪一項？", opts: ["風", "呼吸／氣息", "生命／靈", "律法／典章"], ans: "律法／典章" },
+  { group: "導論與三一神觀", q: "希臘文 παράκλητος（保惠師）在約翰福音出現多少次指聖靈？在約翰一書出現多少次指耶穌？", opts: ["約翰福音 4 次；約翰一書 1 次", "約翰福音 3 次；約翰一書 2 次", "約翰福音 5 次；約翰一書 1 次", "約翰福音 4 次；約翰一書 3 次"], ans: "約翰福音 4 次；約翰一書 1 次" },
+  { group: "導論與三一神觀", q: "影響保羅聖靈論的兩大核心因素是：", opts: ["希臘哲學 ＋ 羅馬法律", "舊約 ＋ 他與復活基督的相遇", "斯多亞學派 ＋ 猶太次經", "愛任紐神學 ＋ 尼西亞信經"], ans: "舊約 ＋ 他與復活基督的相遇" },
+
+  // 二、聖靈論歷史發展（13-22）
+  { group: "聖靈論歷史發展", q: "教父時代（2–7 世紀）初期，聖靈論在神學討論中的位置通常是：", opts: ["獨立於基督論之外的最高教義", "好像是基督論（三一神論）的一個附著", "完全被教父忽略而無人提及", "只由東方教會討論，西方完全不提"], ans: "好像是基督論（三一神論）的一個附著" },
+  { group: "聖靈論歷史發展", q: "《君士坦丁堡信經》（381 AD）確立父、子、靈是：", opts: ["Homoiousios（相似質）", "Homoousios（同質）", "Heteroousios（不同質）", "Modalistic（形態論式）"], ans: "Homoousios（同質）" },
+  { group: "聖靈論歷史發展", q: "孟他努（Montanus, 135–177）自稱聖靈代言人，並有兩位女先知作助手，其運動在何次會議被判為異端？", opts: ["迦克墩會議", "君士坦丁堡會議", "特倫托會議", "第二次梵蒂岡會議"], ans: "君士坦丁堡會議" },
+  { group: "聖靈論歷史發展", q: "中世紀（8–15 世紀）聖靈論已被確立，主要是經過哪幾位教父的努力？", opts: ["奧古斯丁、亞他那修等", "馬丁路德、加爾文等", "孟他努、多納徒等", "溫約翰、彼得韋拿等"], ans: "奧古斯丁、亞他那修等" },
+  { group: "聖靈論歷史發展", q: "「和子說（Filioque）」源於西方（羅馬）對抗哪一種主張而加上「和子」並修訂《尼西亞信經》？", opts: ["Homoousios", "Heteroousios（亞流主義）", "Panentheism", "Cessationism"], ans: "Heteroousios（亞流主義）" },
+  { group: "聖靈論歷史發展", q: "「和子說（Filioque）」爭議最終直接導致哪一年教會首次大分裂？", opts: ["381 年", "451 年", "1054 年", "1517 年"], ans: "1054 年" },
+  { group: "聖靈論歷史發展", q: "1054 年教會首次大分裂中，西方與東方各自側重哪兩段經文？", opts: ["西方—約 15:26；東方—約 16:7", "西方—約 16:7；東方—約 15:26", "西方—林前 12:13；東方—徒 2:1–4", "西方—羅 8:26；東方—弗 5:18"], ans: "西方—約 16:7；東方—約 15:26" },
+  { group: "聖靈論歷史發展", q: "宗教改革至今（16 世紀後）對聖靈論有重要影響的神學家包括馬丁路德、約翰加爾文，以及哪位瑞士改教家（1484–1531）？", opts: ["慈運理（Ulrich Zwingli）", "約翰衛斯理（John Wesley）", "芬尼（Charles Finney）", "巴特（Karl Barth）"], ans: "慈運理（Ulrich Zwingli）" },
+  { group: "聖靈論歷史發展", q: "以下哪一位神學家被稱為 The Theologian of the Holy Spirit（1851–1921）？", opts: ["John Calvin", "Ulrich Zwingli", "B. B. Warfield", "John Stott"], ans: "B. B. Warfield" },
+  { group: "聖靈論歷史發展", q: "在救贖歷史中，耶穌與聖靈的雙重關係在筆記中如何描述？", opts: ["耶穌是聖靈的禮物本身，也是禮物施予者", "耶穌僅是聖靈的受造器皿", "聖靈在五旬節前從未工作", "耶穌升天後聖靈才開始存在"], ans: "耶穌是聖靈的禮物本身，也是禮物施予者" },
+
+  // 三、新舊約聖靈工作、聖靈充滿與靈洗（23-38）
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "在舊約中，神的靈主要代表什麼？", opts: ["神的同在、神的行動和神的能力（創造、維持和更新的能力）", "僅代表舊約祭司的世襲權柄", "僅代表聖殿建築的榮美", "僅代表以色列君王的政治合法性"], ans: "神的同在、神的行動和神的能力（創造、維持和更新的能力）" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "舊約中聖靈的四大角色不包括以下哪一項？", opts: ["使人有智慧", "使領袖大有能力", "使先知受感說話", "使外邦人立即成為大祭司"], ans: "使外邦人立即成為大祭司" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "兩約之間（珥 2:28–29；結 36:26–27 背景）猶太人對聖靈的普遍理解是：", opts: ["先知的靈已停止，等待彌賽亞的到來會有先知性的復興", "聖靈已經永遠離開世界不再回來", "每位猶太人都已經每天說方言", "舊約已經完全應驗無需彌賽亞"], ans: "先知的靈已停止，等待彌賽亞的到來會有先知性的復興" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "pneuma（πνεῦμα）在對觀福音總共出現了 34 次，其中哪一卷福音書獨佔了一半（17 次）？", opts: ["馬太福音", "馬可福音", "路加福音", "約翰福音"], ans: "路加福音" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "聖靈的工作包括以下哪一項？", opts: ["帶來超越聖經的新啟示", "取代基督成為救贖主", "成就基督的工作、幫助信徒明白神的啟示、彰顯基督、使信徒與基督聯合及生命成聖", "僅限於舊約先知時代"], ans: "成就基督的工作、幫助信徒明白神的啟示、彰顯基督、使信徒與基督聯合及生命成聖" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "聖經中「聖靈充滿」總共出現了多少次？各卷分佈為何？", opts: ["總共 15 次：保羅書信 1 次、路加福音 4 次、使徒行傳 10 次", "總共 12 次：保羅書信 2 次、路加福音 5 次、使徒行傳 5 次", "總共 15 次：保羅書信 5 次、路加福音 5 次、使徒行傳 5 次", "總共 10 次：保羅書信 1 次、路加福音 2 次、使徒行傳 7 次"], ans: "總共 15 次：保羅書信 1 次、路加福音 4 次、使徒行傳 10 次" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "「聖靈充滿」形容「成熟的基督徒」（如徒 6:3 敬虔生命），其時間、性質與表現為何？", opts: ["長期的表現、針對生命、美好生命質素", "短期內的表現、針對需要、獲得無比勇氣", "大概是一生的引導、針對事奉、忠於所託職事", "一次過完成、針對入門、重生得救"], ans: "長期的表現、針對生命、美好生命質素" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "「聖靈充滿」形容「職分或使命的確立」（如路 1:15，4:1），其時間與性質多屬：", opts: ["短期內的表現，針對需要", "長期的表現，針對生命", "大概是一生的引導，針對事奉", "僅限於一次過洗禮瞬間"], ans: "大概是一生的引導，針對事奉" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "「聖靈充滿」形容「有能力去應付特別處境」（如徒 4:8，13:9），其時間、性質與表現為何？", opts: ["短期內的表現、針對需要、獲得無比勇氣得悉神的心意", "長期的表現、針對生命、美好生命質素", "一生的引導、針對事奉、忠於職事", "不會重複的入門祝福"], ans: "短期內的表現、針對需要、獲得無比勇氣得悉神的心意" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "比較「聖靈的洗」與「聖靈充滿」的文法與意義，以下哪一項正確？", opts: ["聖靈的洗是命令式的；聖靈充滿是敘述性的", "聖靈的洗是敘述性的、入門的祝福（重生）；聖靈充滿是命令式的、成長的祝福（成聖）", "兩者都是命令式的，且都是入門的祝福", "兩者都是敘述性的，且都會失去"], ans: "聖靈的洗是敘述性的、入門的祝福（重生）；聖靈充滿是命令式的、成長的祝福（成聖）" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "比較「聖靈的洗」與「聖靈充滿」的性質、對象與變更，以下哪一項正確？", opts: ["聖靈的洗不會重複、給所有基督徒、不會失去；聖靈充滿會重複、是成長基督徒的特徵、會失去", "聖靈的洗會重複、只給領袖；聖靈充滿不會重複、給所有信徒", "聖靈的洗會失去；聖靈充滿不會失去", "兩者都不會重複，也都不會失去"], ans: "聖靈的洗不會重複、給所有基督徒、不會失去；聖靈充滿會重複、是成長基督徒的特徵、會失去" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "「聖靈的洗」在新約出現了 7 次，其中第 1–4 次（太 3:11、可 1:7–8、路 3:16、約 1:32–33）的共同意義是：", opts: ["施洗約翰見證主耶穌祂要用聖靈給人施洗", "保羅教導教會恩賜的運用", "彼得在五旬節講道", "哥尼流一家受洗"], ans: "施洗約翰見證主耶穌祂要用聖靈給人施洗" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "「聖靈的洗」第 7 次出現在林前 12:13，希臘文時態（aorist tense）表明：", opts: ["聖靈的洗是一次過完成的行動", "聖靈的洗需要每天重複祈求", "聖靈的洗只適用於猶太信徒", "聖靈的洗在死後才發生"], ans: "聖靈的洗是一次過完成的行動" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "《使徒行傳》受靈洗時序中，哪兩組人物是「信主先，靈洗後」？", opts: ["眾使徒（徒 2 章）與 撒馬利亞人（徒 8 章）", "哥尼流（徒 10 章）與 以弗所 12 個門徒（徒 19 章）", "五旬節 3,000 歸信者 與 哥尼流", "撒馬利亞人 與 以弗所門徒"], ans: "眾使徒（徒 2 章）與 撒馬利亞人（徒 8 章）" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "《使徒行傳》第 19 章以弗所施洗約翰的 12 個門徒，是在何時信主並同時受靈洗？", opts: ["保羅向他們傳講耶穌的洗時（徒 19:5–6）", "腓利在撒馬利亞傳福音時", "彼得在該撒利亞講道時", "耶穌在加利利海邊呼召他們時"], ans: "保羅向他們傳講耶穌的洗時（徒 19:5–6）" },
+  { group: "新舊約聖靈工作、聖靈充滿與靈洗", q: "《使徒行傳》第 8 章撒馬利亞人信主後，是透過哪兩位使徒按手祈禱才領受聖靈？", opts: ["彼得、約翰（徒 8:14–17）", "保羅、巴拿巴", "雅各、約翰", "司提反、腓利"], ans: "彼得、約翰（徒 8:14–17）" },
+
+  // 四、方言、屬靈恩賜、終止論與神蹟醫治（39-56）
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "在「不同神學家對方言恩賜的立場」中，靈恩派主張「說方言＝才是真得救」的代表人物是：", opts: ["Frank Ewart", "Dennis Bennett", "Larry Hurtado", "John Stott"], ans: "Frank Ewart" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "主張「說方言＝聖靈的洗／充滿」的靈恩派代表人物是：", opts: ["Dennis Bennett", "Frank Ewart", "Benjamin Warfield", "John MacArthur, Jr."], ans: "Dennis Bennett" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "主張「說方言＝常有但不是常規」的代表人物是：", opts: ["Larry Hurtado", "Frank Ewart", "Benjamin Warfield", "John Stott"], ans: "Larry Hurtado" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "福音派神學家中，主張「說方言＝今天已沒有」、「最小的恩賜」、「恩賜中一種」的代表人物依次為：", opts: ["Benjamin Warfield → John MacArthur, Jr. → John Stott", "John Stott → Benjamin Warfield → John MacArthur, Jr.", "John MacArthur, Jr. → John Stott → Benjamin Warfield", "Dennis Bennett → Larry Hurtado → Frank Ewart"], ans: "Benjamin Warfield → John MacArthur, Jr. → John Stott" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "方言的本質在筆記中定義為：", opts: ["地上的方言，神蹟恩賜的一種", "天使獨有的天上密碼，完全無法翻譯", "所有基督徒得救的唯一憑據", "舊約律法書的朗誦方式"], ans: "地上的方言，神蹟恩賜的一種" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "根據林前 14 章，關於說方言與作先知講道，以下哪一項符合保羅教導？", opts: ["說方言是造就自己；作先知講道乃是造就教會", "說方言是為信的人作證據；作先知講道是為不信的人作證據", "聚會時越多人同時說方言越好，無需翻譯", "在教會中說萬句方言強如用悟性說五句教導人的話"], ans: "說方言是造就自己；作先知講道乃是造就教會" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "林前 14:27 規定教會聚會中若有說方言的，應如何進行？", opts: ["只好兩個人，至多三個人，且要輪流著說，也要一個人翻出來", "全會眾同時大聲說方言，無需翻譯", "只限長老說方言，執事不得翻譯", "每週最多只能有一個人說一句"], ans: "只好兩個人，至多三個人，且要輪流著說，也要一個人翻出來" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "新約屬靈恩賜（χαρίσμα / χαρίσματα）列舉經文（林前12、羅12、弗4、彼前4）中，在眾多恩賜中最為重要的是：", opts: ["講道", "說方言", "行異能", "辨別諸靈"], ans: "講道" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "屬靈恩賜的二分法有兩種分類方式，分別是：", opts: ["(1) 神蹟性 vs. 非神蹟性；(2) 言語的恩賜 vs. 作工的恩賜", "(1) 舊約恩賜 vs. 新約恩賜；(2) 男性恩賜 vs. 女性恩賜", "(1) 使徒恩賜 vs. 執事恩賜；(2) 個人恩賜 vs. 社會恩賜", "(1) 永久恩賜 vs. 暫時恩賜；(2) 猶太恩賜 vs. 外邦恩賜"], ans: "(1) 神蹟性 vs. 非神蹟性；(2) 言語的恩賜 vs. 作工的恩賜" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "屬靈恩賜的三大目的包括彰顯基督（約 15:26）、造就教會（林前 14:3–4, 12），以及：", opts: ["來世先嘗（林前 1:7）", "證明個人靈性高人一等", "建立地上政治政權", "取代聖經的權威"], ans: "來世先嘗（林前 1:7）" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "終止論（Cessationism）的主要代表人物包括：", opts: ["加爾文、路德、華菲德（B. B. Warfield）、麥克阿瑟（John MacArthur）", "溫約翰、彼得韋拿、柏涵、西摩", "衛斯理、芬尼、宣信、班納德", "莫特曼、巴特、田立克、潘霍華"], ans: "加爾文、路德、華菲德（B. B. Warfield）、麥克阿瑟（John MacArthur）" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "筆記對終止論（Cessationism）提出三點回應，不包括以下哪一項？", opts: ["終止論的焦點錯了（非使徒如司提反、腓利亦有行神蹟）", "終止論的釋經錯了（林前 13:10「完全」是指主再來時）", "終止論的信心掉了", "終止論誤以為使徒職份至今仍然延續"], ans: "終止論誤以為使徒職份至今仍然延續" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "筆記明確指出，在教會歷史中「已終止的恩賜」是：", opts: ["使徒的職份／先知的職份", "教導與勸化的恩賜", "施捨與憐憫人的恩賜", "治理與服待人的恩賜"], ans: "使徒的職份／先知的職份" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "比較今天神蹟醫治恩賜的四派立場時，哪兩派認為「醫病是救恩一部分」？", opts: ["極端的神醫派 與 溫和的神醫派", "極端的反神醫派 與 溫和的反神醫派", "溫和的神醫派 與 溫和的反神醫派", "極端的神醫派 與 極端的反神醫派"], ans: "極端的神醫派 與 溫和的神醫派" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "比較今天神蹟醫治恩賜的四派立場時，哪兩派的結論是「仍然有但不及使徒（時代）」？", opts: ["溫和的神醫派 與 溫和的反神醫派", "極端的神醫派 與 溫和的神醫派", "極端的反神醫派 與 溫和的反神醫派", "極端的神醫派 與 極端的反神醫派"], ans: "溫和的神醫派 與 溫和的反神醫派" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "針對靈恩派引用賽 53:5 支持今世身體必得醫治，筆記引用羅 8:18–23, 26–27 回應指出：", opts: ["救恩包括身體得醫治，但不指今生的身體", "賽 53:5 與救恩完全無關", "今生身體得醫治只適用於使徒", "基督徒只要有信心就永不衰老死亡"], ans: "救恩包括身體得醫治，但不指今生的身體" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "新約聖經中「沒有被神蹟醫病恩賜醫好的例子」包括保羅（林後 12:7–10）、以巴弗提（腓 2:25–30）、提摩太（提前 5:23），以及：", opts: ["特羅非摩（提後 4:20）", "拉撒路（約 11 章）", "多加（徒 9 章）", "乃縵（王下 5 章）"], ans: "特羅非摩（提後 4:20）" },
+  { group: "方言、屬靈恩賜、終止論與神蹟醫治", q: "針對「沒有神蹟＝沒有能力論」，筆記引用哪位聖經人物作回應（約 10:40–42）？", opts: ["施洗約翰（沒有行過神蹟，卻使多人悔改歸神）", "摩西（行了十災才領以色列人出埃及）", "以利亞（求火從天降下）", "參孫（大有氣力擊殺非利士人）"], ans: "施洗約翰（沒有行過神蹟，卻使多人悔改歸神）" },
+
+  // 五、近代靈恩運動（57-68）
+  { group: "近代靈恩運動", q: "影響近代聖靈論的思潮中，「後現代主義」帶來的神觀轉向是：", opts: ["父神的超越性與總體性 → 聖靈的內蘊性與解構性", "聖靈的超越性 → 父神的解構性", "完全否定聖靈在世界的工作", "回歸古典中世紀經院哲學"], ans: "父神的超越性與總體性 → 聖靈的內蘊性與解構性" },
+  { group: "近代靈恩運動", q: "「萬有在神論（Panentheism）」的核心主張是：", opts: ["世界在神裡面、神大於世界；神是一個內蘊於世界的靈、是世界的「靈魂」，世界是神的身體", "神與世界完全等同，神不大於世界", "神創造世界後便離開，不再過問", "世界只是人類心靈的幻覺"], ans: "世界在神裡面、神大於世界；神是一個內蘊於世界的靈、是世界的「靈魂」，世界是神的身體" },
+  { group: "近代靈恩運動", q: "至廿世紀推動至今，靈恩派已成為全球第幾大基督宗教群體？", opts: ["第二大宗派，僅次於天主教", "第一大宗派，超越天主教", "第四大宗派，僅次於信義宗", "最小眾的邊緣運動"], ans: "第二大宗派，僅次於天主教" },
+  { group: "近代靈恩運動", q: "聖潔運動中，約翰衛斯理主張追求哪兩件事？", opts: ["(1) 完全聖潔；(2) 第二次祝福", "(1) 預定論；(2) 一次得救永遠得救", "(1) 說方言；(2) 取消聖餐", "(1) 政教合一；(2) 禁慾主義"], ans: "(1) 完全聖潔；(2) 第二次祝福" },
+  { group: "近代靈恩運動", q: "1836 年起發起逢星期二追求聖潔培靈會（持續 30 多年），並於 1837 年經歷第二次祝福的是：", opts: ["Phoebe Palmer（1807–1874）", "Charles Finney（1807–1874）", "A. B. Simpson", "Dennis Bennett"], ans: "Phoebe Palmer（1807–1874）" },
+  { group: "近代靈恩運動", q: "發展出一套「改革宗版本的完全聖潔神學」，吸引了非衛斯理信徒加入聖潔運動的是：", opts: ["Charles Finney（1807–1874）", "John Fletcher", "Charles Parham", "John Wimber"], ans: "Charles Finney（1807–1874）" },
+  { group: "近代靈恩運動", q: "宣道會創始人宣信（A. B. Simpson）主張的「四重福音」是：", opts: ["救贖、醫治、成聖和基督的再來", "創造、墮落、救贖和審判", "洗禮、聖餐、堅信禮和悔改", "信心、盼望、愛心和忍耐"], ans: "救贖、醫治、成聖和基督的再來" },
+  { group: "近代靈恩運動", q: "1900 年成立伯特利聖經學院，學生於 1901 年經禁食禱告及按手領受方言的推動者是：", opts: ["柏涵（Charles Parham, 1873–1929）", "西摩（William Joseph Seymour, 1870–1922）", "班納德（Dennis Bennett）", "溫約翰（John Wimber）"], ans: "柏涵（Charles Parham, 1873–1929）" },
+  { group: "近代靈恩運動", q: "強調「講方言是靈洗的證據」，並將方言理解為地方語言以作普世宣教，牧養下多人領受「第三次祝福」的是：", opts: ["西摩（William Joseph Seymour, 1870–1922）", "柏涵（Charles Parham）", "宣信（A. B. Simpson）", "彼得韋拿（C. Peter Wagner）"], ans: "西摩（William Joseph Seymour, 1870–1922）" },
+  { group: "近代靈恩運動", q: "五旬節運動在港發展中，1907 年第一位五旬宗宣教士（麥堅道）來港，1910 年教會改名為：", opts: ["香港五旬節會", "香港神的教會", "香港葡萄園教會", "香港新約教會"], ans: "香港五旬節會" },
+  { group: "近代靈恩運動", q: "1960 年代靈恩第二波（新五旬節運動）的特質不包括以下哪一項？", opts: ["快速滲入基督教各個宗派，1967 年在天主教和大學被廣傳", "靈恩信徒留在原來的宗派追求方言與醫治恩賜", "信徒從基層擴展至中產階級", "要求所有信徒立即脫離原有宗派另立新教派"], ans: "要求所有信徒立即脫離原有宗派另立新教派" },
+  { group: "近代靈恩運動", q: "靈恩在華發展中，第一、二、三波代表人物配對正確的是：", opts: ["第一波：魏保羅（真耶穌教會）、敬奠瀛（耶穌家庭）；第二波：江端儀（新約教會）；第三波：蔡元雲、劉達芳、蔡滋忠", "第一波：江端儀；第二波：魏保羅；第三波：敬奠瀛", "第一波：蔡元雲；第二波：敬奠瀛；第三波：魏保羅", "第一波：班納德；第二波：溫約翰；第三波：柏涵"], ans: "第一波：魏保羅（真耶穌教會）、敬奠瀛（耶穌家庭）；第二波：江端儀（新約教會）；第三波：蔡元雲、劉達芳、蔡滋忠" },
+
+  // 六、教會論（69-84）
+  { group: "教會論", q: "《使徒信經》「我信聖而公之教會」中，「聖」與「公」分別指：", opts: ["聖：神設立的、分別為聖的群體；公：大公教會，指在不同時間、地方的所有聖徒", "聖：無罪的教堂建築；公：羅馬天主教廷", "聖：神職人員；公：平信徒", "聖：舊約聖殿；公：新約會堂"], ans: "聖：神設立的、分別為聖的群體；公：大公教會，指在不同時間、地方的所有聖徒" },
+  { group: "教會論", q: "教會的本質是：", opts: ["一群聖潔的子民藉著聖靈、在基督裡、為了天父而聚集", "一個純粹的社會慈善服務機構", "由政權設立的道德教育部門", "只在週日存在兩小時的社交俱樂部"], ans: "一群聖潔的子民藉著聖靈、在基督裡、為了天父而聚集" },
+  { group: "教會論", q: "關於舊約與新約的關係，主張「完全連續（theonomy）」是指：", opts: ["舊約的律法今天仍然需要執行", "新約完全代替舊約", "劃分七個不同時代", "新舊約內容一致但形式不同"], ans: "舊約的律法今天仍然需要執行" },
+  { group: "教會論", q: "關於舊約與新約的關係，主張「完全斷開（極端的時代論）」是指：", opts: ["新約完全代替舊約", "舊約律法今天仍然全部執行", "新舊約內容與形式完全一樣", "舊約比新約更具最終權威"], ans: "新約完全代替舊約" },
+  { group: "教會論", q: "對於舊約與新約的關係，奧古斯丁與加爾文的中庸回應分別是：", opts: ["奧古斯丁：以色列存在的目的是成就教會；加爾文：新舊約內容一致，但是形式不一樣", "奧古斯丁：新約完全代替舊約；加爾文：舊約律法今天仍需執行", "奧古斯丁：劃分七個時代；加爾文：教會取代以色列", "兩人都主張完全斷開"], ans: "奧古斯丁：以色列存在的目的是成就教會；加爾文：新舊約內容一致，但是形式不一樣" },
+  { group: "教會論", q: "聖約神學（Covenant Theology）的核心特徵是：", opts: ["追蹤同一個聖約恩典從亞伯拉罕直到新約，強調神的救贖歷史的連續性", "把聖經切割為七個互不相干的時代", "認為舊約聖徒與新約聖徒有不同的得救途徑", "否認亞伯拉罕之約與教會有關"], ans: "追蹤同一個聖約恩典從亞伯拉罕直到新約，強調神的救贖歷史的連續性" },
+  { group: "教會論", q: "教會作為「新」以色列（加 6:15–16），其神學意義是：", opts: ["延續舊約中屬靈的以色列；教會不是取代以色列，而是代表屬靈的以色列", "教會在歷史上完全取代並廢除了以色列", "外邦信徒必須先守猶太律法", "以色列與教會分屬兩個不同的神"], ans: "延續舊約中屬靈的以色列；教會不是取代以色列，而是代表屬靈的以色列" },
+  { group: "教會論", q: "舊約與新約的「連續性」與「斷續性」分別體現在哪兩個層面？", opts: ["連續性：聖約層面（神的揀選與呼召／祭司的身份）；斷續性：歷史片段層面（更新的約）", "連續性：獻祭儀式層面；斷續性：救恩原則層面", "連續性：地理疆界層面；斷續性：三一神屬性層面", "連續性：割禮規定層面；斷續性：道德律法層面"], ans: "連續性：聖約層面（神的揀選與呼召／祭司的身份）；斷續性：歷史片段層面（更新的約）" },
+  { group: "教會論", q: "早期西方教會確立「真教會的三重使徒規範」包括：", opts: ["使徒正典、使徒信條、使徒主教", "使徒洗禮、使徒聖餐、使徒按手", "使徒書信、使徒行傳、使徒傳統", "使徒職分、使徒恩賜、使徒審判"], ans: "使徒正典、使徒信條、使徒主教" },
+  { group: "教會論", q: "哪位教父認為「由叛教者行的聖禮無效」並強調殉道？", opts: ["多納徒（Donatus）", "愛任紐（Irenaeus）", "俄利根（Origen）", "亞他那修（Athanasius）"], ans: "多納徒（Donatus）" },
+  { group: "教會論", q: "教父中提出「教會的先存性（神在創世以先就預定了教會與祂的話語相通）」，並認為教會存在天上、在地上只是寄居的是：", opts: ["俄利根（Origen）", "居普良（Cyprian）", "多納徒（Donatus）", "孟他努（Montanus）"], ans: "俄利根（Origen）" },
+  { group: "教會論", q: "教父愛任紐（Irenaeus）對教會與聖靈關係的名言是：", opts: ["教會是基督的身體：神的靈在哪裡，那裡就是教會；教會在哪裡，神的靈和恩典就在哪裡", "任何人沒有教會作為他的母親的，不可能有神作為他的父親", "教會之外的聖禮雖然被認可，但無效", "天國的鑰匙只交給羅馬主教"], ans: "教會是基督的身體：神的靈在哪裡，那裡就是教會；教會在哪裡，神的靈和恩典就在哪裡" },
+  { group: "教會論", q: "教會的「四大屬性（本質）」與宗教改革強調的「教會三記號」合起來的七項記號是：", opts: ["合一、大公、聖潔、使徒承傳 ＋ 傳講神道、施行聖禮、執行管教", "信心、盼望、愛心、忍耐 ＋ 祈禱、禁食、奉獻", "洗禮、聖餐、堅信、懺悔 ＋ 婚禮、按立、塗油", "先知、祭司、君王、使徒 ＋ 牧師、教師、執事"], ans: "合一、大公、聖潔、使徒承傳 ＋ 傳講神道、施行聖禮、執行管教" },
+  { group: "教會論", q: "天主教的七件聖禮除了洗禮之外，還包括：", opts: ["聖餐、堅信禮、懺悔、婚禮、聖職按立禮和臨終塗油禮", "聖餐、按手禮、洗腳禮、奉獻禮、差遣禮和安息禮", "聖餐、浸禮、割禮、逾越節、五旬節和住棚節", "聖餐、悔改禮、講道禮、唱詩禮、祈禱禮和祝福禮"], ans: "聖餐、堅信禮、懺悔、婚禮、聖職按立禮和臨終塗油禮" },
+  { group: "教會論", q: "《伯爾尼十條信綱》第一條指出聖潔的基督教會唯一的元首是：", opts: ["基督（乃由上帝的道而生，常於這道中，並且不聽從陌生人的聲音）", "羅馬教宗", "地方教會長老團", "國家君王"], ans: "基督（乃由上帝的道而生，常於這道中，並且不聽從陌生人的聲音）" },
+  { group: "教會論", q: "在政教關係上，筆記指出教會的首要任務是：", opts: ["要用屬靈的方法去建立神的國度，並在完成大使命的同時成為社會（政府）的良心", "透過武裝革命奪取地上政權", "完全退出社會並停止一切公民責任", "無條件盲從世俗政權的一切命令"], ans: "要用屬靈的方法去建立神的國度，並在完成大使命的同時成為社會（政府）的良心" },
+
+  // 七、終末論與莫特曼盼望神學（85-100）
+  { group: "終末論與莫特曼盼望神學", q: "莫特曼（Jürgen Moltmann）在「神論」中提出哪兩個核心概念，與傳統古典有神論的「上帝不受苦性」相對？", opts: ["「可受苦的上帝」與「社會三一論」（Social Trinitarianism）", "「絕對不動的第一因」與「形態論」", "「自然神論」與「三神論」", "「上帝已死神學」與「無神論」"], ans: "「可受苦的上帝」與「社會三一論」（Social Trinitarianism）" },
+  { group: "終末論與莫特曼盼望神學", q: "傳統福音派對莫特曼「基督論」的核心質疑之一是：", opts: ["淡化「替代性刑罰代贖」（Penal Substitution），削弱基督十架對個人罪債的法律性償還", "過度強調替代性刑罰代贖而忽略復活", "否認耶穌曾被釘十字架", "只強調基督的神性而否認人性"], ans: "淡化「替代性刑罰代贖」（Penal Substitution），削弱基督十架對個人罪債的法律性償還" },
+  { group: "終末論與莫特曼盼望神學", q: "莫特曼對「聖經論」的觀點與傳統無誤論有何不同？", opts: ["視聖經為「上帝應許（Promise）的歷史見證」及指向未來的開放文本，採用歷史批判法詮釋", "堅持逐字無誤論並反對任何歷史批判法", "認為聖經只有舊約具有權威", "認為聖經是一本靜態的教條手冊"], ans: "視聖經為「上帝應許（Promise）的歷史見證」及指向未來的開放文本，採用歷史批判法詮釋" },
+  { group: "終末論與莫特曼盼望神學", q: "莫特曼在「人論」與「救恩論」中特別強調：", opts: ["結構性罪惡與受苦者身分，救恩是整全的解放（Holistic Liberation）與實踐（Praxis）", "救恩純粹是個人死後靈魂上天堂，與今生社會公義無關", "人完全沒有罪性，只需教育即可自我拯救", "社會結構無需改變，只需個人默想"], ans: "結構性罪惡與受苦者身分，救恩是整全的解放（Holistic Liberation）與實踐（Praxis）" },
+  { group: "終末論與莫特曼盼望神學", q: "莫特曼在「創造論」中引入猶太卡巴拉的哪個概念來解釋上帝在自身內部退讓空間創造宇宙？", opts: ["上帝自我收縮（Zimzum）", "無中生有（Creatio ex nihilo）", "互滲（Perichoresis）", "同質（Homoousios）"], ans: "上帝自我收縮（Zimzum）" },
+  { group: "終末論與莫特曼盼望神學", q: "末世的「窄的定義」與「闊的定義」分別是指：", opts: ["窄：主耶穌快要第二次回來的那幾年（末日時間）；闊：耶穌第一次來世到第二次再來這整段時間", "窄：耶穌在世三十三年；闊：創世記到啟示錄", "窄：千禧年期間；闊：永恆新天新地", "窄：使徒時代；闊：教會歷史二千年"], ans: "窄：主耶穌快要第二次回來的那幾年（末日時間）；闊：耶穌第一次來世到第二次再來這整段時間" },
+  { group: "終末論與莫特曼盼望神學", q: "末世論的兩大分類是：", opts: ["個人末世論（Individual Eschatology）與 一般末世論（Cosmic / General Eschatology）", "舊約末世論 與 次經末世論", "物質末世論 與 哲學末世論", "短期末世論 與 中期末世論"], ans: "個人末世論（Individual Eschatology）與 一般末世論（Cosmic / General Eschatology）" },
+  { group: "終末論與莫特曼盼望神學", q: "聖經將「死」分為哪三個層面？", opts: ["肉身上的死、靈命上的死、永遠的死（第二次的死）", "自然的死、意外的死、殉道的死", "思想的死、情感的死、意志的死", "暫時的死、睡眠的死、輪迴的死"], ans: "肉身上的死、靈命上的死、永遠的死（第二次的死）" },
+  { group: "終末論與莫特曼盼望神學", q: "關於「陰間」與「地獄」的聖經字義，以下哪一項正確？", opts: ["陰間（OT：sheol 65次／NT：hades 11次）；地獄（OT：hinnom／NT：gehenna 欣嫩子谷）", "陰間（OT：gehenna／NT：sheol）；地獄（OT：hades／NT：ouranos）", "天堂（OT：sheol／NT：hades）", "陰間與地獄在希伯來文都是 shamayim"], ans: "陰間（OT：sheol 65次／NT：hades 11次）；地獄（OT：hinnom／NT：gehenna 欣嫩子谷）" },
+  { group: "終末論與莫特曼盼望神學", q: "末日相關經文（太 24:1–15）提到主再來的七個預兆，不包括以下哪一項？", opts: ["假基督迷惑信徒、戰亂、饑荒、地震", "不法之事增多、教會受到逼迫", "福音傳遍天下、以色列人全家得救、（七年）大災難", "千禧年結束後撒但被釋放"], ans: "千禧年結束後撒但被釋放" },
+  { group: "終末論與莫特曼盼望神學", q: "在「有限度的滅亡（Annihilationism）」爭議中，巴刻（J. I. Packer）如何回應司托得（John Stott）對「滅亡」用字的解釋？", opts: ["指出聖經中用「滅亡」這字從沒有指消失，且路 16:23ff 告訴我們地獄受刑是永遠的", "同意「滅亡」就是靈魂完全化為烏有", "認為地獄根本不存在", "主張所有人在地獄受苦一百年後都會上天堂"], ans: "指出聖經中用「滅亡」這字從沒有指消失，且路 16:23ff 告訴我們地獄受刑是永遠的" },
+  { group: "終末論與莫特曼盼望神學", q: "啟示錄的四種主要詮釋進路包括：", opts: ["理想派、過去派、歷史派、將來派", "字面派、靈意派、批判派、結構派", "時代派、聖約派、福音派、靈恩派", "東方派、西方派、改革派、重洗派"], ans: "理想派、過去派、歷史派、將來派" },
+  { group: "終末論與莫特曼盼望神學", q: "在「千禧年」四種觀點中，認為基督再來分為兩階段（先在災前被提教會，大災難後基督與教會一同再來進入一千年）的是：", opts: ["災前被提時代論前千禧年派（Pre-tribulational Premillennialism）", "災後被提前千禧派（Post-tribulational Premillennialism）", "後千禧年派（Postmillennialism）", "無千禧年派（Amillennialism）"], ans: "災前被提時代論前千禧年派（Pre-tribulational Premillennialism）" },
+  { group: "終末論與莫特曼盼望神學", q: "在「千禧年」四種觀點中，主張基督再來在千禧年之後，且千禧年與最後審判在末後一同發生的是：", opts: ["後千禧年派（Postmillennialism）", "災後被提前千禧派（Post-tribulational Premillennialism）", "災前被提時代論前千禧年派（Pre-tribulational Premillennialism）", "無千禧年派（Amillennialism）"], ans: "後千禧年派（Postmillennialism）" },
+  { group: "終末論與莫特曼盼望神學", q: "前禧災前派與前禧災後派各自常引用的代表經文是：", opts: ["前禧災前派：撒前 4:17；前禧災後派：約 16:33", "前禧災前派：約 16:33；前禧災後派：撒前 4:17", "前禧災前派：詩 51:11；前禧災後派：利 19:15", "前禧災前派：弗 5:18；前禧災後派：太 22:21"], ans: "前禧災前派：撒前 4:17；前禧災後派：約 16:33" },
+  { group: "終末論與莫特曼盼望神學", q: "C. S. Lewis 對天堂與地獄的形容是：", opts: ["天堂是神完全同在、掌權的地方；地獄沒有神同在，並且門是反鎖的", "地獄是神完全同在的地方；天堂沒有神同在", "天堂與地獄都在地心深處", "地獄只有短暫的刑罰，之後人人進天堂"], ans: "天堂是神完全同在、掌權的地方；地獄沒有神同在，並且門是反鎖的" }
+];
+
+const TF_COUNT = 10;
+const MATCH_COUNT = 10;
+const MCQ_COUNT = 50;
+
+let activeQuiz = { tf: [], match: [], matchChoices: [], mcq: [], edition: 1 };
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// 不重複隨機抽樣
+function sampleWithoutReplacement(pool, count) {
+  return shuffle(pool).slice(0, Math.min(count, pool.length));
+}
+
+function generateNewExam(editionNum = 1) {
+  const tfSelected = sampleWithoutReplacement(tfPool, TF_COUNT);
+  const matchSelected = sampleWithoutReplacement(matchPool, MATCH_COUNT);
+
+  // 為當卷抽出的 10 題配對生成亂序選項（並加上 2 個干擾項增加真實感）
+  const remainingMatch = matchPool.filter(m => !matchSelected.some(s => s.id === m.id));
+  const distractors = sampleWithoutReplacement(remainingMatch, 2);
+  const matchChoices = shuffle([...matchSelected, ...distractors]).map((item, idx) => ({
+    id: item.id,
+    label: `B-${idx + 1}. ${item.desc}`
+  }));
+
+  const mcqBase = sampleWithoutReplacement(mcqPool, MCQ_COUNT);
+  const mcqSelected = mcqBase.map(item => {
+    const shuffledOpts = shuffle(item.opts);
+    return {
+      ...item,
+      shuffledOpts,
+      correctIndex: shuffledOpts.indexOf(item.ans)
+    };
+  });
+
+  activeQuiz = {
+    tf: tfSelected,
+    match: matchSelected,
+    matchChoices,
+    mcq: mcqSelected,
+    edition: editionNum
+  };
+
+  renderQuiz();
+  document.getElementById("scoreBanner").style.display = "none";
+  document.getElementById("examSubtitle").textContent =
+    `第 ${editionNum} 卷 ｜ 是非題（${TF_COUNT}題）｜ 經文配對（${MATCH_COUNT}題）｜ 選擇題（${MCQ_COUNT}題）`;
+}
+
+function renderQuiz() {
+  const letters = ["A", "B", "C", "D"];
+
+  const p1 = document.getElementById("part1Container");
+  p1.innerHTML = activeQuiz.tf.map((item, i) => `
+    <div class="question-item" id="tf-card-${i}">
+      <div class="q-text">${i + 1}. ${item.q}</div>
+      <div class="tf-options">
+        <label><input type="radio" name="tf_${i}" value="T"> 是（True）</label>
+        <label><input type="radio" name="tf_${i}" value="F"> 非（False）</label>
+      </div>
+      <div class="feedback" id="tf-fb-${i}"></div>
+    </div>
+  `).join("");
+
+  const p2 = document.getElementById("part2Container");
+  p2.innerHTML = activeQuiz.match.map((item, i) => `
+    <div class="match-row" id="m-card-${i}">
+      <div style="font-weight: 600; min-width: 220px;">A${i + 1}. ${item.ref}</div>
+      <select id="m_sel_${i}">
+        <option value="">-- 請選擇對應的經文內容或主題 --</option>
+        ${activeQuiz.matchChoices.map(o => `<option value="${o.id}">${o.label}</option>`).join("")}
+      </select>
+      <div class="feedback" id="m-fb-${i}" style="width: 100%;"></div>
+    </div>
+  `).join("");
+
+  const p3 = document.getElementById("part3Container");
+  p3.innerHTML = activeQuiz.mcq.map((item, i) => `
+    <div class="question-item" id="mcq-card-${i}">
+      <div class="q-text"><span class="q-tag">${item.group}</span>${i + 1}. ${item.q}</div>
+      <div class="options">
+        ${item.shuffledOpts.map((opt, idx) => `
+          <label><input type="radio" name="mcq_${i}" value="${idx}"> ${letters[idx]}. ${opt}</label>
+        `).join("")}
+      </div>
+      <div class="feedback" id="mcq-fb-${i}"></div>
+    </div>
+  `).join("");
+}
+
+function gradeQuiz() {
+  const letters = ["A", "B", "C", "D"];
+  let s1 = 0, s2 = 0, s3 = 0;
+
+  activeQuiz.tf.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="tf_${i}"]:checked`);
+    const card = document.getElementById(`tf-card-${i}`);
+    const fb = document.getElementById(`tf-fb-${i}`);
+    card.classList.remove("correct", "incorrect");
+    fb.style.display = "block";
+    if (sel && sel.value === item.ans) {
+      s1++;
+      card.classList.add("correct");
+      fb.className = "feedback ok";
+      fb.textContent = "✓ 答對！ " + item.exp;
+    } else {
+      card.classList.add("incorrect");
+      fb.className = "feedback err";
+      fb.textContent = `✗ 答錯（正確答案：${item.ans === "T" ? "是" : "非"}）。${item.exp}`;
+    }
+  });
+
+  activeQuiz.match.forEach((item, i) => {
+    const val = document.getElementById(`m_sel_${i}`).value;
+    const card = document.getElementById(`m-card-${i}`);
+    const fb = document.getElementById(`m-fb-${i}`);
+    card.classList.remove("correct", "incorrect");
+    fb.style.display = "block";
+    if (val === item.id) {
+      s2++;
+      card.classList.add("correct");
+      fb.className = "feedback ok";
+      fb.textContent = "✓ 配對正確！";
+    } else {
+      card.classList.add("incorrect");
+      fb.className = "feedback err";
+      const rightText = activeQuiz.matchChoices.find(o => o.id === item.id).label;
+      fb.textContent = `✗ 配對錯誤（正確答案：${rightText}）`;
+    }
+  });
+
+  activeQuiz.mcq.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="mcq_${i}"]:checked`);
+    const card = document.getElementById(`mcq-card-${i}`);
+    const fb = document.getElementById(`mcq-fb-${i}`);
+    card.classList.remove("correct", "incorrect");
+    fb.style.display = "block";
+    if (sel && parseInt(sel.value, 10) === item.correctIndex) {
+      s3++;
+      card.classList.add("correct");
+      fb.className = "feedback ok";
+      fb.textContent = "✓ 答對！";
+    } else {
+      card.classList.add("incorrect");
+      fb.className = "feedback err";
+      fb.textContent = `✗ 答錯（正確答案：${letters[item.correctIndex]}. ${item.shuffledOpts[item.correctIndex]}）`;
+    }
+  });
+
+  const total = s1 + s2 + s3;
+  const max = activeQuiz.tf.length + activeQuiz.match.length + activeQuiz.mcq.length;
+  const pct = Math.round((total / max) * 100);
+
+  document.getElementById("scorePart1").textContent = `${s1} / ${activeQuiz.tf.length}`;
+  document.getElementById("scorePart2").textContent = `${s2} / ${activeQuiz.match.length}`;
+  document.getElementById("scorePart3").textContent = `${s3} / ${activeQuiz.mcq.length}`;
+  document.getElementById("scorePercent").textContent = `${pct}%`;
+  document.getElementById("totalSummary").textContent = `第 ${activeQuiz.edition} 卷總分：${total} / ${max} 分（${pct}%）`;
+
+  const banner = document.getElementById("scoreBanner");
+  banner.style.display = "block";
+  banner.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetQuiz() {
+  generateNewExam(activeQuiz.edition + 1);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+generateNewExam(1);
+</script>
+</body>
+</html>
