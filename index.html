@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>系統神學模擬試卷（系三 Mid-Term Test Revision）</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "PingFang HK", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.65rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .container {
+      max-width: 960px;
+      margin: 24px auto 60px;
+      padding: 0 16px;
+    }
+    .score-banner {
+      display: none;
+      background: var(--card);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+    .score-banner h2 { margin: 0 0 10px; color: var(--primary); }
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .score-box {
+      background: var(--primary-light);
+      padding: 12px 16px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .score-box .num { font-size: 1.4rem; font-weight: bold; color: var(--primary); }
+    .section-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1px solid #e2e8f0;
+    }
+    .section-title {
+      font-size: 1.3rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 10px;
+      margin-top: 0;
+      margin-bottom: 20px;
+    }
+    .sub-title {
+      font-size: 1.05rem;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 8px 14px;
+      border-radius: 6px;
+      margin: 24px 0 14px;
+    }
+    .question-item {
+      padding: 14px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      transition: background 0.2s;
+    }
+    .question-item.correct { background: var(--success-bg); border-color: #86efac; }
+    .question-item.incorrect { background: var(--danger-bg); border-color: #fca5a5; }
+    .q-text { font-weight: 600; margin-bottom: 10px; }
+    .options label {
+      display: block;
+      padding: 6px 10px;
+      margin: 4px 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .options label:hover { background: #f1f5f9; }
+    .tf-options { display: flex; gap: 16px; }
+    .tf-options label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 6px; }
+    .matching-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .match-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .match-row.correct { background: var(--success-bg); border-color: #86efac; }
+    .match-row.incorrect { background: var(--danger-bg); border-color: #fca5a5; }
+    select {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      max-width: 100%;
+      width: 520px;
+    }
+    .feedback {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .feedback.ok { color: var(--success); }
+    .feedback.err { color: var(--danger); }
+    .actions {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-top: 28px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-submit { background: var(--accent); color: #fff; }
+    .btn-reset { background: #e2e8f0; color: #334155; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>系統神學模擬試卷（系三 Mid-Term Test Revision）</h1>
+  <p>第一部份：是非題（8題）｜第二部份：經文配對（10題）｜第三部份：選擇題（50題）</p>
+</header>
+
+<div class="container">
+  <div id="scoreBanner" class="score-banner">
+    <h2>測驗成績報告</h2>
+    <p id="totalSummary" style="font-size: 1.1rem; font-weight: bold;"></p>
+    <div class="score-grid">
+      <div class="score-box"><div>第一部份：是非題</div><div class="num" id="scorePart1">0 / 8</div></div>
+      <div class="score-box"><div>第二部份：經文配對</div><div class="num" id="scorePart2">0 / 10</div></div>
+      <div class="score-box"><div>第三部份：選擇題</div><div class="num" id="scorePart3">0 / 50</div></div>
+      <div class="score-box"><div>總百分比</div><div class="num" id="scorePercent">0%</div></div>
+    </div>
+  </div>
+
+  <!-- 第一部份 -->
+  <div class="section-card">
+    <h2 class="section-title">第一部份：是非題（True / False，每題 1 分）</h2>
+    <div id="part1Container"></div>
+  </div>
+
+  <!-- 第二部份 -->
+  <div class="section-card">
+    <h2 class="section-title">第二部份：經文配對（Scripture Matching，每題 1 分）</h2>
+    <div id="part2Container" class="matching-grid"></div>
+  </div>
+
+  <!-- 第三部份 -->
+  <div class="section-card">
+    <h2 class="section-title">第三部份：50 題選擇題（Objective Questions，每題 1 分）</h2>
+    <div id="part3Container"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-submit" onclick="gradeQuiz()">提交試卷並查看成績</button>
+    <button class="btn-reset" onclick="resetQuiz()">重新作答</button>
+  </div>
+</div>
+
+<script>
+const tfData = [
+  { q: "1. 系統神學架構分為「內在三一神（Immanent Trinity）」與「經世三一神（Economic Trinity）」，而創造論、護理論、人論／罪論、救恩論、教會論及末世論均屬於經世三一神範疇。", ans: "T", exp: "正確。" },
+  { q: "2. 舊約聖經中「聖靈（Holy Spirit）」一詞出現過超過十次，主要指神的能力和行動。", ans: "F", exp: "錯誤。「聖靈（Holy Spirit）」在舊約只出現過三次（詩 51:11；賽 63:10–11）。" },
+  { q: "3. 根據聖經教導，「聖靈的洗」等同重生得救，即聖靈開始內住在信徒生命中，是一次過完成的行動。", ans: "T", exp: "正確。" },
+  { q: "4. 在《使徒行傳》第10章哥尼流一家的例子中，信主與受靈洗是同一時間發生，並且有說方言的記載。", ans: "T", exp: "正確（徒 10:44–46）。" },
+  { q: "5. 終止論（Cessationism）認為神蹟性恩賜隨使徒時代過去而停止，但回應者指出非使徒如司提反、腓利亦曾行神蹟，且林前13:10「完全」是指主再來時。", ans: "T", exp: "正確。" },
+  { q: "6. 莫特曼（Jürgen Moltmann）倡導「上帝不受苦性（Impassibility）」，並反對社會三一論與萬有在神論。", ans: "F", exp: "錯誤。莫特曼提出「可受苦的上帝」、倡導「社會三一論」並傾向「萬有在神論」。" },
+  { q: "7. 聖經對死後去向的教導包括：死後有陰間或樂園兩個結局，在世時可左右結局，而死亡後結局不可更改。", ans: "T", exp: "正確（參路 16:19–31 財主與拉撒路）。" },
+  { q: "8. 「有限度的滅亡（Conditional Immortality / Annihilationism）」主張惡人在地獄受懲罰一段時間後會完全消失，代表人物之一是司托得（John Stott）。", ans: "T", exp: "正確。" }
+];
+
+const matchOptions = [
+  { id: "B-i", text: "B-i. 講論保惠師、真理的靈、主去對門徒有益，以及「和子說」東西教會分裂相關經文" },
+  { id: "B-ii", text: "B-ii. 聖靈作印記／得基業的憑據，代表神的同在" },
+  { id: "B-iii", text: "B-iii. 外邦人在基督耶穌裡藉著福音同為後嗣、同為一體，並藉教會使天上執政掌權者得知神百般的智慧" },
+  { id: "B-iv", text: "B-iv. 「我們不拘是猶太人，是希利尼人……都從一位聖靈受洗，成了一個身體」" },
+  { id: "B-v", text: "B-v. 應許將靈澆灌凡有血氣的、賜新心與新靈（兩約之間／末世聖約更新背景）" },
+  { id: "B-vi", text: "B-vi. 教會作被揀選的族類、有君尊的祭司、聖潔的國度、屬神的子民（參出 19:6）" },
+  { id: "B-vii", text: "B-vii. 論說方言與作先知講道之對比、造就教會、聚會秩序及神不是叫人混亂" },
+  { id: "B-viii", text: "B-viii. 新天新地、新耶路撒冷、神的帳幕在人間、神親自與人同住" },
+  { id: "B-ix", text: "B-ix. 現在的苦楚與將來榮耀之對比，受造之物歎息等候得著兒子的名分及身體得贖" },
+  { id: "B-x", text: "B-x. 涉及普救論支持／反對經文及基督因順從使人成義之經文" }
+];
+
+const matchData = [
+  { q: "A1. 林後 1:21–22；弗 1:14", ans: "B-ii" },
+  { q: "A2. 約 15:26；約 16:7", ans: "B-i" },
+  { q: "A3. 珥 2:28–29；結 36:26–27", ans: "B-v" },
+  { q: "A4. 林前 12:13", ans: "B-iv" },
+  { q: "A5. 林前 14:2–33", ans: "B-vii" },
+  { q: "A6. 弗 3:6–10", ans: "B-iii" },
+  { q: "A7. 彼前 2:9", ans: "B-vi" },
+  { q: "A8. 羅 8:18–23", ans: "B-ix" },
+  { q: "A9. 啟 21:1–3", ans: "B-viii" },
+  { q: "A10. 羅 5:17–19；約 3:36", ans: "B-x" }
+];
+
+const mcqData = [
+  { group: "甲、三一神觀與聖靈歷史發展", q: "1. 神工作的成就，在救贖／工作層面上可概括為：", opts: ["A. By the Spirit, In the Father, Through Jesus", "B. By the Father, In Jesus, Through the Holy Spirit", "C. By Jesus, In the Father, Through the Spirit", "D. By the Father, In the Spirit, Through Jesus"], ans: 1 },
+  { q: "2. 《君士坦丁堡信經》（381 AD）確立父、子、靈是：", opts: ["A. Homoiousios（相似質）", "B. Homoousios（同質）", "C. Heteroousios（不同質）", "D. Modalistic（形態論式）"], ans: 1 },
+  { q: "3. 孟他努（Montanus, 135–177）自稱聖靈代言人，並有兩位女先知作助手，其運動稱為：", opts: ["A. 多納徒主義（Donatism）", "B. 亞流主義（Arianism）", "C. 孟他努主義（Montanism）", "D. 伯拉糾主義（Pelagianism）"], ans: 2 },
+  { q: "4. 「和子說（Filioque）」源於西方（羅馬）對抗哪一種主張而加上「和子」？", opts: ["A. Homoousios", "B. Heteroousios（亞流主義）", "C. Panentheism", "D. Cessationism"], ans: 1 },
+  { q: "5. 1054 年教會首次大分裂中，西方與東方各自側重哪兩段經文？", opts: ["A. 西方—約 15:26；東方—約 16:7", "B. 西方—約 16:7；東方—約 15:26", "C. 西方—林前 12:13；東方—徒 2:1–4", "D. 西方—羅 8:26；東方—弗 5:18"], ans: 1 },
+  { q: "6. 以下哪一位神學家在溫習筆記中被稱為 The Theologian of the Holy Spirit（1851–1921）？", opts: ["A. John Calvin", "B. Ulrich Zwingli", "C. B. B. Warfield", "D. John Stott"], ans: 2 },
+  { q: "7. 救恩的組成在筆記中可分為：", opts: ["A. 客觀部份（基督工作）＋ 內在主觀部份（聖靈）＋ 外在部份（教會）", "B. 律法部份 ＋ 恩典部份 ＋ 末世部份", "C. 信德部份 ＋ 善行部份 ＋ 聖禮部份", "D. 個人部份 ＋ 家庭部份 ＋ 國家部份"], ans: 0 },
+  { q: "8. 希伯來文 ruah（רוּחַ）在舊約出現約多少次？其中約多少次指神的靈？", opts: ["A. 出現 100 次，約 375 次指神的靈", "B. 出現 375 次，約 100 次指神的靈", "C. 出現 250 次，約 75 次指神的靈", "D. 出現 500 次，約 150 次指神的靈"], ans: 1 },
+  { q: "9. 希臘文 pneuma（πνεῦμα）的意思不包括以下哪一項？", opts: ["A. 風", "B. 呼吸／氣息", "C. 生命／靈", "D. 律法／典章"], ans: 3 },
+  { q: "10. 新約中「保惠師（παράκλητος）」一詞在約翰福音出現多少次指聖靈？在約翰一書出現幾多次指耶穌？", opts: ["A. 約翰福音 4 次；約翰一書 1 次", "B. 約翰福音 3 次；約翰一書 2 次", "C. 約翰福音 5 次；約翰一書 1 次", "D. 約翰福音 4 次；約翰一書 3 次"], ans: 0 },
+
+  { group: "乙、聖靈工作、聖靈充滿、聖靈的洗與說方言", q: "11. 聖靈的工作包括以下哪一項？", opts: ["A. 帶來超越聖經的新啟示", "B. 取代基督成為救贖主", "C. 幫助信徒明白神的啟示、彰顯基督、使信徒與基督聯合及生命成聖", "D. 僅限於舊約先知時代"], ans: 2 },
+  { q: "12. 聖經中「聖靈充滿」總共出現了多少次？其中保羅書信（以弗所書 5:18）出現幾多次？", opts: ["A. 總共 15 次；保羅書信 1 次", "B. 總共 12 次；保羅書信 2 次", "C. 總共 10 次；保羅書信 1 次", "D. 總共 15 次；保羅書信 3 次"], ans: 0 },
+  { q: "13. 「聖靈充滿」形容「職分或使命的確立」（如徒 6:3 選出七個被聖靈充滿的人），其時間與性質多屬：", opts: ["A. 短期內的表現，針對需要", "B. 長期的表現，針對生命", "C. 大概是一生的引導，針對事奉", "D. 僅限於一次過洗禮瞬間"], ans: 2 },
+  { q: "14. 比較「聖靈的洗」與「聖靈充滿」，以下哪一項正確？", opts: ["A. 聖靈的洗是命令式的；聖靈充滿是敘述性的", "B. 聖靈的洗是入門的祝福（重生），不會重複；聖靈充滿是成長的祝福（成聖），會重複", "C. 聖靈的洗是會失去的；聖靈充滿是不會失去的", "D. 聖靈的洗只給少數使徒；聖靈充滿給所有基督徒"], ans: 1 },
+  { q: "15. 「聖靈的洗」在新約出現了幾多次？第 7 次出現在哪裡並表示一次過完成的行動（aorist tense）？", opts: ["A. 6 次；徒 11:15–16", "B. 7 次；林前 12:13", "C. 8 次；徒 1:4–5", "D. 5 次；太 3:11"], ans: 1 },
+  { q: "16. 根據《使徒行傳》受靈洗時序表，以下哪一組屬於「信主並同時領受聖靈」且有說方言記載？", opts: ["A. 耶路撒冷五旬節的 3,000 歸信者", "B. 撒馬利亞人", "C. 哥尼流及其家人（徒 10 章）", "D. 耶穌離世前的眾使徒"], ans: 2 },
+  { q: "17. 在「不同神學家對方言恩賜的立場」中，主張「說方言＝才是真得救」的代表人物是：", opts: ["A. Dennis Bennett", "B. Larry Hurtado", "C. Frank Ewart", "D. John Stott"], ans: 2 },
+  { q: "18. 主張「說方言＝今天已沒有」的代表人物是：", opts: ["A. Benjamin Warfield", "B. Dennis Bennett", "C. John Wimber", "D. C. Peter Wagner"], ans: 0 },
+  { q: "19. 根據林前 14 章的教導，關於說方言與作先知講道，以下哪一項符合經文？", opts: ["A. 說方言是造就教會；作先知講道是造就自己", "B. 在教會聚會中，若有說方言的，只好兩個人、至多三個人，且要輪流著說，也要一個人翻出來", "C. 說方言是為信的人作證據；作先知講道是為不信的人作證據", "D. 保羅在教會中寧可用悟性說五句教導人的話，不如說萬句方言"], ans: 1 },
+  { q: "20. 新約屬靈恩賜（χαρίσματα）列舉經文中，在眾多恩賜中最為重要的是：", opts: ["A. 說方言", "B. 翻方言", "C. 講道", "D. 行異能"], ans: 2 },
+  { q: "21. 屬靈恩賜的目的不包括：", opts: ["A. 彰顯基督（約 15:26）", "B. 造就教會（林前 14:3–4, 12）", "C. 來世先嘗（林前 1:7）", "D. 取代基督的代贖工作"], ans: 3 },
+  { q: "22. 針對「終止論（Cessationism）」，筆記中指出以下哪兩項屬於「已終止的恩賜」？", opts: ["A. 教導與憐憫人的恩賜", "B. 使徒的職份／先知的職份", "C. 講道與服待人的恩賜", "D. 信心與勸化的恩賜"], ans: 1 },
+
+  { group: "丙、神蹟醫治、預言恩賜與近代靈恩運動", q: "23. 比較今天是否仍有使徒時代的神蹟醫治恩賜時，哪一立場主張「信徒不應使用醫藥」？", opts: ["A. 極端的神醫派", "B. 溫和的神醫派", "C. 極端的反神醫派", "D. 溫和的反神醫派"], ans: 0 },
+  { q: "24. 針對靈恩派以賽 53:5 支持今世身體必得醫治，筆記引用羅 8:18–23, 26–27 回應指出：", opts: ["A. 賽 53:5 與醫治無關", "B. 救恩包括身體得醫治，但不指今生的身體", "C. 基督徒在今生絕對不會生病", "D. 醫治只限於舊約時代"], ans: 1 },
+  { q: "25. 以下哪一位人物在筆記中被列為「新約聖經中沒有被神蹟醫病恩賜醫好的例子」之一？", opts: ["A. 哥尼流", "B. 提摩太（提前 5:23）", "C. 撒該", "D. 呂底亞"], ans: 1 },
+  { q: "26. 針對「認為先知預言的恩賜到使徒約翰為止（太 11:13）」的說法，筆記的回應是：", opts: ["A. 太 11:13 指的是先知的職份停止，不是恩賜停止，且林前 14 章保羅教導說預言的恩賜", "B. 新約完全沒有說預言的恩賜", "C. 說預言只限於舊約君王時代", "D. 使徒約翰之後再無人能講道"], ans: 0 },
+  { q: "27. 影響近代聖靈論的思潮中，「萬有在神論（Panentheism）」指：", opts: ["A. 神等於宇宙萬物，沒有超越性", "B. 世界在神裡面、神大於世界；神是一個內蘊於世界的靈、是世界的「靈魂」，世界是神的身體", "C. 神完全與世界隔絕，永不介入", "D. 只有物質世界，沒有靈界"], ans: 1 },
+  { q: "28. 約翰衛斯理（John Wesley）在聖潔運動中主張追求：", opts: ["A. (1) 預定論；(2) 唯獨信心", "B. (1) 完全聖潔；(2) 第二次祝福", "C. (1) 政教合一；(2) 千禧年國度", "D. (1) 靈魂睡眠；(2) 普救論"], ans: 1 },
+  { q: "29. 宣道會創始人宣信（A. B. Simpson）主張「四重福音」，即：", opts: ["A. 救贖、醫治、成聖和基督的再來", "B. 創造、墮落、救贖和審判", "C. 洗禮、聖餐、堅信禮和悔改", "D. 信心、盼望、愛心和忍耐"], ans: 0 },
+  { q: "30. 五旬節運動在港發展中，1907 年第一位五旬宗宣教士（麥堅道）來港，1910 年教會改名為：", opts: ["A. 香港浸信會聯會", "B. 香港五旬節會", "C. 香港聖公會", "D. 中華基督教會"], ans: 1 },
+  { q: "31. 靈恩第二波（新五旬節運動，1960 年代）的主要推動者班納德（Dennis Bennett）原為哪個教會的牧師？", opts: ["A. 加州聖公會馬可堂", "B. 阿蘇撒街宣教會", "C. 葡萄園教會", "D. 日內瓦大教堂"], ans: 0 },
+  { q: "32. 靈恩第三波（葡萄園運動，1980 年代）的特質之一是：", opts: ["A. 堅持說方言是聖靈洗禮的必須證據", "B. 不再強調說方言是聖靈洗禮的必須證據，高舉權能佈道與神蹟醫病", "C. 禁止信徒留在原來的宗派", "D. 否認神蹟醫治的可能性"], ans: 1 },
+
+  { group: "丁、教會論", q: "33. 《使徒信經》中「聖而公之教會」的「公（catholic）」指：", opts: ["A. 羅馬天主教總部", "B. 大公教會，指在不同時間、地方的所有聖徒", "C. 教會建築物本身", "D. 只有教牧同工"], ans: 1 },
+  { q: "34. 舊約與新約關係中，主張「完全連續（theonomy）」是指：", opts: ["A. 舊約律法今天仍然需要執行", "B. 新約完全代替舊約", "C. 劃分七個時代，以色列與教會分屬不同時代", "D. 舊約與新約毫無關聯"], ans: 0 },
+  { q: "35. 對於舊約與新約的關係，加爾文的中庸回應是：", opts: ["A. 新舊約內容與形式完全相同", "B. 新舊約內容一致，但是形式不一樣", "C. 以色列存在的目的只是為了被取代", "D. 舊約已完全作廢"], ans: 1 },
+  { q: "36. 教會與以色列的關係中，筆記指出教會是「新」以色列（加 6:15–16），代表：", opts: ["A. 教會取代了神對舊約以色列的所有應許，並抹煞其歷史", "B. 延續舊約中屬靈的以色列，教會不是取代以色列，而是代表屬靈的以色列", "C. 外邦人必須先受割禮成為猶太人才可入教會", "D. 教會與以色列毫無延續性"], ans: 1 },
+  { q: "37. 「真教會的三重使徒規範」包括：", opts: ["A. 使徒正典、使徒信條、使徒主教", "B. 使徒洗禮、使徒聖餐、使徒按手", "C. 使徒書信、使徒行傳、使徒傳統", "D. 使徒職分、使徒恩賜、使徒審判"], ans: 0 },
+  { q: "38. 教父中主張「任何人沒有教會作為他的母親的，不可能有神作為他的父親」及「教會以外沒有救恩」的是：", opts: ["A. 居普良（Cyprian）", "B. 俄利根（Origen）", "C. 孟他努（Montanus）", "D. 伯涵（Charles Parham）"], ans: 0 },
+  { q: "39. 奧古斯丁對教會之外的聖禮看法是：", opts: ["A. 教會之外的聖禮無效，多納徒派信徒回來必須重新受洗", "B. 教會之外的聖禮雖然被認可（多納徒派信徒回來不用重新受洗），但無效", "C. 教會之外的聖禮完全有效且等同得救", "D. 聖禮只存在於無形教會中"], ans: 1 },
+  { q: "40. 第二次梵蒂岡會議（1962–65）的重點之一是：", opts: ["A. 宣布與所有基督教宗派斷絕往來", "B. 呼籲普世教會合一，初次稱東正教及新教教徒為弟兄", "C. 廢除七件聖禮制度", "D. 改用「和子說」作為洗禮唯一公式"], ans: 1 },
+  { q: "41. 新教傳統中一般承認的聖禮是：", opts: ["A. 洗禮、聖餐", "B. 堅信禮、懺悔、婚禮", "C. 聖職按立禮、臨終塗油禮", "D. 只有聖餐，沒有洗禮"], ans: 0 },
+
+  { group: "戊、終末論與莫特曼盼望神學", q: "42. 末世的「窄的定義」是指：", opts: ["A. 耶穌基督從第一次來世到第二次再來這整段時間", "B. 主耶穌快要第二次回來的那幾年的時間，即末日時間（如約 6:39–40 的 eschatos）", "C. 創世之前的三一神永恆計畫", "D. 使徒時代結束後的五百年"], ans: 1 },
+  { q: "43. 末世論分類中，探討一個人離開世界後教義的是：", opts: ["A. 一般末世論（Cosmic / General Eschatology）", "B. 個人末世論（Individual Eschatology）", "C. 歷史末世論", "D. 教會末世論"], ans: 1 },
+  { q: "44. 天主教「煉獄」觀念支持的文獻是《瑪加伯下》12:41–45，但反對原因之一是：", opts: ["A. 《瑪加伯下》是新約正典的一部分", "B. 次經 ≠ 聖經，且煉獄及為死人祈禱與主耶穌是唯一有效的贖罪祭有明顯衝突", "C. 耶穌在十架上應許囚犯「一萬年後在樂園」", "D. 聖經完全沒有提到死後審判"], ans: 1 },
+  { q: "45. 關於「陰間」與「地獄」的字義，以下哪一項正確？", opts: ["A. 陰間在舊約是 sheol（65 次），新約是 hades（11 次）；地獄涉及 hinnom / gehenna（欣嫩子谷）", "B. 陰間在舊約是 gehenna，新約是 sheol", "C. 《使徒信經》沒有「降在陰間」，《尼西亞信經》才有", "D. 舊約天堂是 gehenna，新約是 sheol"], ans: 0 },
+  { q: "46. 末日相關經文（太 24:1–15）提到主再來的七個預兆，不包括以下哪一項？", opts: ["A. 假基督迷惑信徒、戰亂、饑荒、地震", "B. 不法之事增多、教會受到逼迫", "C. 福音傳遍天下、以色列人全家得救", "D. 千禧年結束後撒但被釋放"], ans: 3 },
+  { q: "47. 普救論（Universalism）相信最後全世界的人都會得救，筆記中提到的代表人物與支持經文是：", opts: ["A. 巴特（Karl Barth）；支持經文羅 5:17–19", "B. 司托得（John Stott）；支持經文啟 20:14", "C. 巴刻（J. I. Packer）；支持經文約 3:36", "D. 奧古斯丁；支持經文太 24:14"], ans: 0 },
+  { q: "48. 關於「千禧年」觀，主張基督再來在千禧年之後，且千禧年與最後審判在末後一同發生的是：", opts: ["A. 災後被提前千禧派（Post-tribulational Premillennialism）", "B. 災前被提時代論前千禧派（Pre-tribulational Premillennialism）", "C. 後千禧派（Postmillennialism）", "D. 無千禧年派（Amillennialism）"], ans: 2 },
+  { q: "49. C. S. Lewis 對天堂與地獄的形容是：", opts: ["A. 天堂是神完全同在、掌權的地方；地獄沒有神同在，並且門是反鎖的", "B. 地獄是神完全同在的地方；天堂沒有神同在", "C. 天堂與地獄都在地心深處", "D. 地獄只有短暫的刑罰，之後人人進天堂"], ans: 0 },
+  { q: "50. 巴刻（J. I. Packer）對神救贖戲劇主題的看法是：", opts: ["A. 主題是人類如何靠自己努力得救恩", "B. 主題不是人類如何得救恩，而是神藉祂的工作來證明祂的旨意、榮耀自己", "C. 主題是教會如何建立地上政治政權", "D. 主題是證明歷史純屬偶然"], ans: 1 }
+];
+
+function renderQuiz() {
+  const p1 = document.getElementById("part1Container");
+  p1.innerHTML = tfData.map((item, i) => `
+    <div class="question-item" id="tf-card-${i}">
+      <div class="q-text">${item.q}</div>
+      <div class="tf-options">
+        <label><input type="radio" name="tf_${i}" value="T"> 是（True）</label>
+        <label><input type="radio" name="tf_${i}" value="F"> 非（False）</label>
+      </div>
+      <div class="feedback" id="tf-fb-${i}"></div>
+    </div>
+  `).join("");
+
+  const p2 = document.getElementById("part2Container");
+  p2.innerHTML = matchData.map((item, i) => `
+    <div class="match-row" id="m-card-${i}">
+      <div style="font-weight: 600; min-width: 220px;">${item.q}</div>
+      <select id="m_sel_${i}">
+        <option value="">-- 請選擇對應的經文內容或主題 --</option>
+        ${matchOptions.map(o => `<option value="${o.id}">${o.text}</option>`).join("")}
+      </select>
+      <div class="feedback" id="m-fb-${i}" style="width: 100%;"></div>
+    </div>
+  `).join("");
+
+  const p3 = document.getElementById("part3Container");
+  let currentGroup = "";
+  p3.innerHTML = mcqData.map((item, i) => {
+    let header = "";
+    if (item.group && item.group !== currentGroup) {
+      currentGroup = item.group;
+      header = `<div class="sub-title">${currentGroup}</div>`;
+    }
+    return `${header}
+      <div class="question-item" id="mcq-card-${i}">
+        <div class="q-text">${item.q}</div>
+        <div class="options">
+          ${item.opts.map((opt, idx) => `
+            <label><input type="radio" name="mcq_${i}" value="${idx}"> ${opt}</label>
+          `).join("")}
+        </div>
+        <div class="feedback" id="mcq-fb-${i}"></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function gradeQuiz() {
+  let s1 = 0, s2 = 0, s3 = 0;
+
+  tfData.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="tf_${i}"]:checked`);
+    const card = document.getElementById(`tf-card-${i}`);
+    const fb = document.getElementById(`tf-fb-${i}`);
+    card.classList.remove("correct", "incorrect");
+    fb.style.display = "block";
+    if (sel && sel.value === item.ans) {
+      s1++;
+      card.classList.add("correct");
+      fb.className = "feedback ok";
+      fb.textContent = "✓ 答對！ " + item.exp;
+    } else {
+      card.classList.add("incorrect");
+      fb.className = "feedback err";
+      fb.textContent = `✗ 答錯（正確答案：${item.ans === "T" ? "是" : "非"}）。${item.exp}`;
+    }
+  });
+
+  matchData.forEach((item, i) => {
+    const val = document.getElementById(`m_sel_${i}`).value;
+    const card = document.getElementById(`m-card-${i}`);
+    const fb = document.getElementById(`m-fb-${i}`);
+    card.classList.remove("correct", "incorrect");
+    fb.style.display = "block";
+    if (val === item.ans) {
+      s2++;
+      card.classList.add("correct");
+      fb.className = "feedback ok";
+      fb.textContent = "✓ 配對正確！";
+    } else {
+      card.classList.add("incorrect");
+      fb.className = "feedback err";
+      const rightText = matchOptions.find(o => o.id === item.ans).text;
+      fb.textContent = `✗ 配對錯誤（正確答案：${rightText}）`;
+    }
+  });
+
+  mcqData.forEach((item, i) => {
+    const sel = document.querySelector(`input[name="mcq_${i}"]:checked`);
+    const card = document.getElementById(`mcq-card-${i}`);
+    const fb = document.getElementById(`mcq-fb-${i}`);
+    card.classList.remove("correct", "incorrect");
+    fb.style.display = "block";
+    if (sel && parseInt(sel.value, 10) === item.ans) {
+      s3++;
+      card.classList.add("correct");
+      fb.className = "feedback ok";
+      fb.textContent = "✓ 答對！";
+    } else {
+      card.classList.add("incorrect");
+      fb.className = "feedback err";
+      fb.textContent = `✗ 答錯（正確答案：${item.opts[item.ans]}）`;
+    }
+  });
+
+  const total = s1 + s2 + s3;
+  const max = tfData.length + matchData.length + mcqData.length;
+  const pct = Math.round((total / max) * 100);
+
+  document.getElementById("scorePart1").textContent = `${s1} / ${tfData.length}`;
+  document.getElementById("scorePart2").textContent = `${s2} / ${matchData.length}`;
+  document.getElementById("scorePart3").textContent = `${s3} / ${mcqData.length}`;
+  document.getElementById("scorePercent").textContent = `${pct}%`;
+  document.getElementById("totalSummary").textContent = `總分：${total} / ${max} 分（${pct}%）`;
+
+  const banner = document.getElementById("scoreBanner");
+  banner.style.display = "block";
+  banner.scrollIntoView({ behavior: "smooth" });
+}
+
+function resetQuiz() {
+  renderQuiz();
+  document.getElementById("scoreBanner").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
